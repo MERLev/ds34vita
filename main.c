@@ -319,17 +319,17 @@ typedef struct ControllerStats{
 static struct ControllerStats controllers[VITA_PORTS_NUM];
 
 int32_t clamp(int32_t value, int32_t mini, int32_t maxi) {
-	if (value < mini) return mini; 
+	if (value < mini) return mini;
 	if (value > maxi) return maxi;
 	return value;
 }
 
 static int get_free_port()
 {
-	for (int i = 1; i < VITA_PORTS_NUM; i++){
+	for (int i = 1; i < VITA_PORTS_NUM; i++) {
 		if (i == 1 && !c_isPort1Allowed)
 			continue;
-		if (!controllers[i].connected){
+		if (!controllers[i].connected) {
 			LOG("get_free_port() ret=%i\n", i);
 			return i;
 		}
@@ -337,88 +337,78 @@ static int get_free_port()
 	return -1;
 }
 
-/*export*/ int ds34vita_getIsExtAll(){
+/*export*/ int ds34vita_getIsExtAll() {
 	LOG("ds34vita_getIsExtAll()\n");
 	return c_isExtAll;
 }
-/*export*/ void ds34vita_setIsExtAll(int/*bool*/ enabled){
+/*export*/ void ds34vita_setIsExtAll(int/*bool*/ enabled) {
 	LOG("ds34vita_setIsExtAll(%i)\n", enabled);
 	c_isExtAll = enabled;
 }
-/*export*/ int ds34vita_getIsPort1Allowed(){
+/*export*/ int ds34vita_getIsPort1Allowed() {
 	LOG("ds34vita_getIsPort1Allowed()\n");
 	return c_isPort1Allowed;
 }
-/*export*/ void ds34vita_setIsPort1Allowed(int/*bool*/ enabled){
+/*export*/ void ds34vita_setIsPort1Allowed(int/*bool*/ enabled) {
 	LOG("ds34vita_setIsPort1Allowed(%i)\n", enabled);
 	c_isPort1Allowed = enabled;
-	if (enabled && !controllers[1].connected){
-		for (int port = VITA_PORTS_NUM - 1; port > 1; port--){
-			if (controllers[port].connected){
+	if (enabled && !controllers[1].connected) {
+		for (int port = VITA_PORTS_NUM - 1; port > 1; port--) {
+			if (controllers[port].connected) {
 				controllers[1] = controllers[port];
-				controllers[port].connected = 
-					controllers[port].mac0 = 
-					controllers[port].mac1 = 
+				controllers[port].connected =
+					controllers[port].mac0 =
+					controllers[port].mac1 =
 					controllers[port].type = 0;
 				break;
 			}
 		}
-	} else if (!enabled && controllers[1].connected){
+	} else if (!enabled && controllers[1].connected) {
 		int port = get_free_port();
-		if(port > 0){
+		if(port > 0) {
 			controllers[port] = controllers[1];
 		}
-		controllers[1].connected = 
-			controllers[1].mac0 = 
-			controllers[1].mac1 = 
+		controllers[1].connected =
+			controllers[1].mac0 =
+			controllers[1].mac1 =
 			controllers[1].type = 0;
 	}
 }
 
-static inline void ds3_input_reset(ControllerStats* c)
-{
+static inline void ds3_input_reset(ControllerStats* c) {
 	memset(&c->report_ds3, 0, sizeof(c->report_ds3));
 }
 
-static void ds4_input_reset(ControllerStats* c)
-{
+static void ds4_input_reset(ControllerStats* c) {
 	memset(&c->report_ds4, 0, sizeof(c->report_ds4));
 }
 
-static void ds5_input_reset(ControllerStats* c)
-{
+static void ds5_input_reset(ControllerStats* c) {
 	memset(&c->report_ds5, 0, sizeof(c->report_ds5));
 }
 
-static int is_ds3(const unsigned short vid_pid[2])
-{
+static int is_ds3(const unsigned short vid_pid[2]) {
 	return vid_pid[0] == DS3_VID && vid_pid[1] == DS3_PID;
 }
 
-static int is_ds4(const unsigned short vid_pid[2])
-{
+static int is_ds4(const unsigned short vid_pid[2]) {
 	return (vid_pid[0] == DS4_VID) &&
 		((vid_pid[1] == DS4_PID) || (vid_pid[1] == DS4_NEW_PID));
 }
 
-static int is_ds5(const unsigned short vid_pid[2])
-{
+static int is_ds5(const unsigned short vid_pid[2]) {
 	return vid_pid[0] == DS5_VID && vid_pid[1] == DS5_PID;
 }
 
-static inline void *mempool_alloc(unsigned int size)
-{
+static inline void *mempool_alloc(unsigned int size) {
 	return ksceKernelAllocHeapMemory(bt_mempool_uid, size);
 }
 
-static inline void mempool_free(void *ptr)
-{
+static inline void mempool_free(void *ptr) {
 	ksceKernelFreeHeapMemory(bt_mempool_uid, ptr);
 }
 
-static int ds3_send_feature_report(unsigned int mac0, unsigned int mac1, uint8_t flags, uint8_t report,
-			    size_t len, const void *data)
-{
+static int ds3_send_feature_report(unsigned int mac0, unsigned int mac1, uint8_t flags, uint8_t report, size_t len, const void *data) {
 	SceBtHidRequest *req;
 	unsigned char *buf;
 
@@ -450,8 +440,7 @@ static int ds3_send_feature_report(unsigned int mac0, unsigned int mac1, uint8_t
 	return 0;
 }
 
-static int ds3_set_operational(unsigned int mac0, unsigned int mac1)
-{
+static int ds3_set_operational(unsigned int mac0, unsigned int mac1) {
 	unsigned char data[] = {
 		0x42, 0x03, 0x00, 0x00
 	};
@@ -464,9 +453,7 @@ static int ds3_set_operational(unsigned int mac0, unsigned int mac1)
 	return 0;
 }
 
-static int ds4_send_report(unsigned int mac0, unsigned int mac1, uint8_t flags, uint8_t report,
-			    size_t len, const void *data)
-{
+static int ds4_send_report(unsigned int mac0, unsigned int mac1, uint8_t flags, uint8_t report, size_t len, const void *data) {
 	SceBtHidRequest *req;
 	unsigned char *buf;
 
@@ -498,8 +485,7 @@ static int ds4_send_report(unsigned int mac0, unsigned int mac1, uint8_t flags, 
 	return 0;
 }
 
-static int ds4_send_0x11_report(unsigned int mac0, unsigned int mac1)
-{
+static int ds4_send_0x11_report(unsigned int mac0, unsigned int mac1) {
 	unsigned char data[] = {
 		0x80,
 		0x0F,
@@ -523,8 +509,7 @@ static int ds4_send_0x11_report(unsigned int mac0, unsigned int mac1)
 	return 0;
 }
 
-static unsigned int calculate_crc(unsigned char *data, size_t len)
-{
+static unsigned int calculate_crc(unsigned char *data, size_t len) {
 	unsigned int crc = 0xFFFFFFFF;
 
 	for (size_t i = 0; i < len; i++) {
@@ -540,8 +525,7 @@ static unsigned int calculate_crc(unsigned char *data, size_t len)
 	return ~crc;
 }
 
-static int ds5_send_report(unsigned int mac0, unsigned int mac1, uint8_t flags, uint8_t report, size_t len, const void *data)
-{
+static int ds5_send_report(unsigned int mac0, unsigned int mac1, uint8_t flags, uint8_t report, size_t len, const void *data) {
 	SceBtHidRequest *req;
 	unsigned char *buf;
 
@@ -579,8 +563,7 @@ static int ds5_send_report(unsigned int mac0, unsigned int mac1, uint8_t flags, 
 	return 0;
 }
 
-static int ds5_send_0x31_report(unsigned int mac0, unsigned int mac1)
-{
+static int ds5_send_0x31_report(unsigned int mac0, unsigned int mac1) {
 	unsigned char data[73] = {};
 	data[0]  = 0x02;
 	data[1]  = 0x03;
@@ -602,15 +585,14 @@ static int ds5_send_0x31_report(unsigned int mac0, unsigned int mac1)
 	return 0;
 }
 
-DECL_FUNC_HOOK(SceCtrl_ksceCtrlGetControllerPortInfo, SceCtrlPortInfo *info)
-{
+DECL_FUNC_HOOK(SceCtrl_ksceCtrlGetControllerPortInfo, SceCtrlPortInfo *info) {
 	int ret = TAI_CONTINUE(int, SceCtrl_ksceCtrlGetControllerPortInfo_ref, info);
 
 	if (ret < 0)
 		return ret;
 
-	for (int i = 0; i < VITA_PORTS_NUM; i++){
-		if (controllers[i].connected){
+	for (int i = 0; i < VITA_PORTS_NUM; i++) {
+		if (controllers[i].connected) {
 			info->port[i] = SCE_CTRL_TYPE_DS4;
 		}
 	}
@@ -618,8 +600,7 @@ DECL_FUNC_HOOK(SceCtrl_ksceCtrlGetControllerPortInfo, SceCtrlPortInfo *info)
 	return ret;
 }
 
-DECL_FUNC_HOOK(SceCtrl_sceCtrlGetBatteryInfo, int port, SceUInt8 *batt)
-{
+DECL_FUNC_HOOK(SceCtrl_sceCtrlGetBatteryInfo, int port, SceUInt8 *batt) {
 	int ret = TAI_CONTINUE(int, SceCtrl_sceCtrlGetBatteryInfo_ref, port, batt);
 
 	if (controllers[port].connected) {
@@ -665,11 +646,10 @@ DECL_FUNC_HOOK(SceCtrl_sceCtrlGetBatteryInfo, int port, SceUInt8 *batt)
 	return ret;
 }
 
-static void patch_ctrl_data_ds5(const struct ds5_input_report *ds5, SceCtrlData *pad_data, int port, int logic, int triggers)
-{
+static void patch_ctrl_data_ds5(const struct ds5_input_report *ds5, SceCtrlData *pad_data, int port, int logic, int triggers) {
 	signed char ldx, ldy, rdx, rdy;
 	unsigned int buttons = 0;
-	
+
 	if (ds5->cross)
 		buttons |= SCE_CTRL_CROSS;
 	if (ds5->circle)
@@ -688,7 +668,7 @@ static void patch_ctrl_data_ds5(const struct ds5_input_report *ds5, SceCtrlData 
 	if (ds5->dpad == 5 || ds5->dpad == 6 || ds5->dpad == 7)
 		buttons |= SCE_CTRL_LEFT;
 
-	if (triggers == TRIGGERS_EXT){
+	if (triggers == TRIGGERS_EXT) {
 		if (ds5->l1)
 			buttons |= SCE_CTRL_L1;
 		if (ds5->r1)
@@ -713,8 +693,8 @@ static void patch_ctrl_data_ds5(const struct ds5_input_report *ds5, SceCtrlData 
 			buttons |= SCE_CTRL_LTRIGGER;
 		if (ds5->r1)
 			buttons |= SCE_CTRL_RTRIGGER;
-		
-		if (c_isExtAll){
+
+		if (c_isExtAll) {
 			if (ds5->l2)
 				buttons |= SCE_CTRL_L1;
 			if (ds5->r2)
@@ -731,12 +711,17 @@ static void patch_ctrl_data_ds5(const struct ds5_input_report *ds5, SceCtrlData 
 		buttons |= SCE_CTRL_SELECT;
 	if (ds5->options)
 		buttons |= SCE_CTRL_START;
-	
-	if (triggers == TRIGGERS_EXT){
-		if (ds5->tpad)
-			buttons |= SCE_CTRL_TOUCHPAD;
-		if (ds5->cnt2)
-			buttons |= SCE_CTRL_MIC;
+
+	SceUID pid = ksceKernelGetProcessId();
+
+	// Only set on shell
+	if (ksceSblACMgrIsSceShell(pid)) {
+		if (triggers == TRIGGERS_EXT) {
+			if (ds5->tpad)
+				buttons |= SCE_CTRL_TOUCHPAD;
+			if (ds5->cnt2)
+				buttons |= SCE_CTRL_MIC;
+		}
 	}
 
 	ldx = ds5->left_x - 127;
@@ -744,8 +729,16 @@ static void patch_ctrl_data_ds5(const struct ds5_input_report *ds5, SceCtrlData 
 	rdx = ds5->right_x - 127;
 	rdy = ds5->right_y - 127;
 
-	if (port != 0)
+	if (port == 0) {
+		if (ds5->ps) {
+			buttons |= SCE_CTRL_INTERCEPTED;
+		}
+		ksceCtrlSetButtonEmulation(0, 0, buttons, buttons, 16);
+	}
+
+	if (port != 0) {
 		pad_data->lx = pad_data->ly = pad_data->rx = pad_data->ry = 127;
+	}
 
 	pad_data->lx = clamp(pad_data->lx + ds5->left_x - 127, 0, 255);
 	pad_data->ly = clamp(pad_data->ly + ds5->left_y - 127, 0, 255);
@@ -753,25 +746,28 @@ static void patch_ctrl_data_ds5(const struct ds5_input_report *ds5, SceCtrlData 
 	pad_data->rx = clamp(pad_data->rx + ds5->right_x - 127, 0, 255);
 	pad_data->ry = clamp(pad_data->ry + ds5->right_y - 127, 0, 255);
 
-	if (ds5->ps)
-		ksceCtrlSetButtonEmulation(0, 0, 0, SCE_CTRL_INTERCEPTED, 16);
+	if (port != 0) {
+		if (ds5->ps)
+			ksceCtrlSetButtonEmulation(0, 0, 0, SCE_CTRL_INTERCEPTED, 16);
 
-	if (buttons != 0 || 
-		sqrtf(ldx * ldx + ldy * ldy) > DS5_JOYSTICK_THRESHOLD ||
-		sqrtf(rdx * rdx + rdy * rdy) > DS5_JOYSTICK_THRESHOLD ||
-		ds5->l_trigger > DS5_TRIGGER_THRESHOLD ||
-		ds5->r_trigger > DS5_TRIGGER_THRESHOLD)
-		ksceKernelPowerTick(0);
+		if (buttons != 0 ||
+			sqrtf(ldx * ldx + ldy * ldy) > DS5_JOYSTICK_THRESHOLD ||
+			sqrtf(rdx * rdx + rdy * rdy) > DS5_JOYSTICK_THRESHOLD ||
+			ds5->l_trigger > DS5_TRIGGER_THRESHOLD ||
+			ds5->r_trigger > DS5_TRIGGER_THRESHOLD)
+			ksceKernelPowerTick(0);
 
-	if (logic == LOGIC_NEGATIVE)
-		pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
-	if (port != 0)
-		pad_data->buttons = 0;
+		if (logic == LOGIC_NEGATIVE)
+			pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+		if (port != 0)
+			pad_data->buttons = 0;
 
-	pad_data->buttons |= buttons;
-	
-	if (logic == LOGIC_NEGATIVE)
-		pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+		pad_data->buttons |= buttons;
+
+		if (logic == LOGIC_NEGATIVE)
+			pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+	}
+
 }
 
 static void patch_ctrl_data_ds4(const struct ds4_input_report *ds4, SceCtrlData *pad_data, int port, int logic, int triggers)
@@ -797,7 +793,7 @@ static void patch_ctrl_data_ds4(const struct ds4_input_report *ds4, SceCtrlData 
 	if (ds4->dpad == 5 || ds4->dpad == 6 || ds4->dpad == 7)
 		buttons |= SCE_CTRL_LEFT;
 
-	if (triggers == TRIGGERS_EXT){
+	if (triggers == TRIGGERS_EXT) {
 		if (ds4->l1)
 			buttons |= SCE_CTRL_L1;
 		if (ds4->r1)
@@ -823,8 +819,8 @@ static void patch_ctrl_data_ds4(const struct ds4_input_report *ds4, SceCtrlData 
 			buttons |= SCE_CTRL_LTRIGGER;
 		if (ds4->r1)
 			buttons |= SCE_CTRL_RTRIGGER;
-		
-		if (c_isExtAll){
+
+		if (c_isExtAll) {
 			if (ds4->l2)
 				buttons |= SCE_CTRL_L1;
 			if (ds4->r2)
@@ -841,10 +837,15 @@ static void patch_ctrl_data_ds4(const struct ds4_input_report *ds4, SceCtrlData 
 		buttons |= SCE_CTRL_SELECT;
 	if (ds4->options)
 		buttons |= SCE_CTRL_START;
-	
-	if (triggers == TRIGGERS_EXT){
-		if (ds4->tpad)
-			buttons |= SCE_CTRL_TOUCHPAD;
+
+	SceUID pid = ksceKernelGetProcessId();
+
+	// Only set on shell
+	if (ksceSblACMgrIsSceShell(pid)) {
+		if (triggers == TRIGGERS_EXT) {
+			if (ds4->tpad)
+				buttons |= SCE_CTRL_TOUCHPAD;
+		}
 	}
 
 	ldx = ds4->left_x - 127;
@@ -852,8 +853,16 @@ static void patch_ctrl_data_ds4(const struct ds4_input_report *ds4, SceCtrlData 
 	rdx = ds4->right_x - 127;
 	rdy = ds4->right_y - 127;
 
-	if (port != 0)
+	if (port == 0) {
+		if (ds4->ps) {
+			buttons |= SCE_CTRL_INTERCEPTED;
+		}
+		ksceCtrlSetButtonEmulation(0, 0, buttons, buttons, 16);
+	}
+
+	if (port != 0) {
 		pad_data->lx = pad_data->ly = pad_data->rx = pad_data->ry = 127;
+	}
 
 	pad_data->lx = clamp(pad_data->lx + ds4->left_x - 127, 0, 255);
 	pad_data->ly = clamp(pad_data->ly + ds4->left_y - 127, 0, 255);
@@ -861,25 +870,28 @@ static void patch_ctrl_data_ds4(const struct ds4_input_report *ds4, SceCtrlData 
 	pad_data->rx = clamp(pad_data->rx + ds4->right_x - 127, 0, 255);
 	pad_data->ry = clamp(pad_data->ry + ds4->right_y - 127, 0, 255);
 
-	if (ds4->ps)
-		ksceCtrlSetButtonEmulation(0, 0, 0, SCE_CTRL_INTERCEPTED, 16);
 
-	if (buttons != 0 || 
-		sqrtf(ldx * ldx + ldy * ldy) > DS4_JOYSTICK_THRESHOLD ||
-		sqrtf(rdx * rdx + rdy * rdy) > DS4_JOYSTICK_THRESHOLD ||
-		ds4->l_trigger > DS4_TRIGGER_THRESHOLD ||
-	    ds4->r_trigger > DS4_TRIGGER_THRESHOLD)
-		ksceKernelPowerTick(0);
+	if (port != 0) {
+		if (ds4->ps)
+			ksceCtrlSetButtonEmulation(0, 0, 0, SCE_CTRL_INTERCEPTED, 16);
 
-	if (logic == LOGIC_NEGATIVE)
-		pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
-	if (port != 0)
-		pad_data->buttons = 0;
+		if (buttons != 0 ||
+			sqrtf(ldx * ldx + ldy * ldy) > DS4_JOYSTICK_THRESHOLD ||
+			sqrtf(rdx * rdx + rdy * rdy) > DS4_JOYSTICK_THRESHOLD ||
+			ds4->l_trigger > DS4_TRIGGER_THRESHOLD ||
+			ds4->r_trigger > DS4_TRIGGER_THRESHOLD)
+			ksceKernelPowerTick(0);
 
-	pad_data->buttons |= buttons;
-	
-	if (logic == LOGIC_NEGATIVE)
-		pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+		if (logic == LOGIC_NEGATIVE)
+			pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+		if (port != 0)
+			pad_data->buttons = 0;
+
+		pad_data->buttons |= buttons;
+
+		if (logic == LOGIC_NEGATIVE)
+			pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+	}
 }
 
 static void patch_ctrl_data_ds3(const struct ds3_input_report *ds3, SceCtrlData *pad_data, int port, int logic, int triggers)
@@ -905,8 +917,8 @@ static void patch_ctrl_data_ds3(const struct ds3_input_report *ds3, SceCtrlData 
 	if (ds3->left)
 		buttons |= SCE_CTRL_LEFT;
 
-	
-	if (triggers == TRIGGERS_EXT){
+
+	if (triggers == TRIGGERS_EXT) {
 		if (ds3->l1)
 			buttons |= SCE_CTRL_L1;
 		if (ds3->r1)
@@ -933,8 +945,8 @@ static void patch_ctrl_data_ds3(const struct ds3_input_report *ds3, SceCtrlData 
 			buttons |= SCE_CTRL_LTRIGGER;
 		if (ds3->r1)
 			buttons |= SCE_CTRL_RTRIGGER;
-			
-		if (c_isExtAll){
+
+		if (c_isExtAll) {
 			if (ds3->l2)
 				buttons |= SCE_CTRL_L1;
 			if (ds3->r2)
@@ -959,8 +971,13 @@ static void patch_ctrl_data_ds3(const struct ds3_input_report *ds3, SceCtrlData 
 	rdx = ds3->right_x - 128;
 	rdy = ds3->right_y - 128;
 
-	if (port != 0)
+	if (port == 0) {
+		ksceCtrlSetButtonEmulation(0, 0, buttons, buttons, 16);
+	}
+
+	if (port != 0) {
 		pad_data->lx = pad_data->ly = pad_data->rx = pad_data->ry = 127;
+	}
 
 	pad_data->lx = clamp(pad_data->lx + ds3->left_x - 127, 0, 255);
 	pad_data->ly = clamp(pad_data->ly + ds3->left_y - 127, 0, 255);
@@ -968,25 +985,27 @@ static void patch_ctrl_data_ds3(const struct ds3_input_report *ds3, SceCtrlData 
 	pad_data->rx = clamp(pad_data->rx + ds3->right_x - 127, 0, 255);
 	pad_data->ry = clamp(pad_data->ry + ds3->right_y - 127, 0, 255);
 
-	if (ds3->ps)
-		ksceCtrlSetButtonEmulation(0, 0, 0, SCE_CTRL_INTERCEPTED, 16);
+	if (port != 0) {
+		// if (ds3->ps)
+		// 	ksceCtrlSetButtonEmulation(0, 0, 0, SCE_CTRL_INTERCEPTED, 16);
 
-	if (buttons != 0 ||
-		sqrtf(ldx * ldx + ldy * ldy) > DS3_JOYSTICK_THRESHOLD || 
-		sqrtf(rdx * rdx + rdy * rdy) > DS3_JOYSTICK_THRESHOLD ||
-	    ds3->L2_sens > DS3_TRIGGER_THRESHOLD ||
-	    ds3->R2_sens > DS3_TRIGGER_THRESHOLD)
-		ksceKernelPowerTick(0);
+		if (buttons != 0 ||
+			sqrtf(ldx * ldx + ldy * ldy) > DS3_JOYSTICK_THRESHOLD ||
+			sqrtf(rdx * rdx + rdy * rdy) > DS3_JOYSTICK_THRESHOLD ||
+			ds3->L2_sens > DS3_TRIGGER_THRESHOLD ||
+			ds3->R2_sens > DS3_TRIGGER_THRESHOLD)
+			ksceKernelPowerTick(0);
 
-	if (logic == LOGIC_NEGATIVE)
-		pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
-	if (port != 0)
-		pad_data->buttons = 0;
+		if (logic == LOGIC_NEGATIVE)
+			pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+		if (port != 0)
+			pad_data->buttons = 0;
 
-	pad_data->buttons |= buttons;
-	
-	if (logic == LOGIC_NEGATIVE)
-		pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+		pad_data->buttons |= buttons;
+
+		if (logic == LOGIC_NEGATIVE)
+			pad_data->buttons = 0xFFFFFFFF - pad_data->buttons;
+	}
 }
 
 static void patch_ctrl_data_all(const struct ControllerStats* controller,
@@ -1009,11 +1028,11 @@ static void patch_ctrl_data_all(const struct ControllerStats* controller,
 	DECL_FUNC_HOOK(SceCtrl_##name, int port, SceCtrlData *pad_data, int count) \
 	{ \
 		int ret; \
-		if (port == 0 && controllers[1].connected){ \
+		if (port == 0 && controllers[1].connected) { \
 			ret = TAI_CONTINUE(int, SceCtrl_ ##name##_ref, 0, pad_data, count); \
 			patch_ctrl_data_all(&controllers[1], port, pad_data, count, (logic), (triggers)); \
 			return ret; \
-		} else if (controllers[port].connected){ \
+		} else if (controllers[port].connected) { \
 			ret = TAI_CONTINUE(int, SceCtrl_ ##name##_ref, 0, pad_data, count); \
 			patch_ctrl_data_all(&controllers[port], port, pad_data, count, (logic), (triggers)); \
 			return ret; \
@@ -1036,7 +1055,7 @@ DECL_FUNC_HOOK_PATCH_CTRL(ksceCtrlPeekBufferPositiveExt2, 	LOGIC_POSITIVE, TRIGG
 DECL_FUNC_HOOK_PATCH_CTRL(ksceCtrlReadBufferPositiveExt2, 	LOGIC_POSITIVE, TRIGGERS_EXT)
 
 
-static int rescaleTouchCoordinate(int ds4coord, int ds4size, int ds4dead, int vitasize){
+static int rescaleTouchCoordinate(int ds4coord, int ds4size, int ds4dead, int vitasize) {
 	return clamp(((ds4coord - ds4dead) * vitasize) / (ds4size - ds4dead * 2), 0, vitasize - 1);
 }
 
@@ -1133,7 +1152,7 @@ static void patch_touch_data_all(SceUInt32 port, SceTouchData *pData, SceUInt32 
 DECL_FUNC_HOOK(SceTouch_ksceTouchPeek, SceUInt32 port, SceTouchData *pData, SceUInt32 nBufs)
 {
 	int ret = TAI_CONTINUE(int, SceTouch_ksceTouchPeek_ref, port, pData, nBufs);
-	
+
 	if (ret >= 0 && controllers[1].connected)
 		patch_touch_data_all(port, pData, nBufs, &controllers[1]);
 
@@ -1290,22 +1309,22 @@ static int bt_cb_func(int notifyId, int notifyCount, int notifyArg, void *common
 
 		ControllerStats *controller = NULL;
 		// Find connected controllers with same mac
-		for (int i = 0; i < VITA_PORTS_NUM; i++){
-			if (controllers[i].connected && controllers[i].mac0 == hid_event.mac0 && controllers[i].mac1 == hid_event.mac1){
+		for (int i = 0; i < VITA_PORTS_NUM; i++) {
+			if (controllers[i].connected && controllers[i].mac0 == hid_event.mac0 && controllers[i].mac1 == hid_event.mac1) {
 				controller = &controllers[i];
-				/*LOG("[%08X, %08X]>[%08X, %08X] Using controller from port %i\n", 
+				/*LOG("[%08X, %08X]>[%08X, %08X] Using controller from port %i\n",
 					controllers[i].mac0, controllers[i].mac1, hid_event.mac0, hid_event.mac1, i);*/
 			}
 		}
 		// Find free port
 		int port = -1;
-		if (controller == NULL){
+		if (controller == NULL) {
 			port = get_free_port();
-			if (port < 0){
+			if (port < 0) {
 				LOG("No free ports \n");
 				continue;
 			}
-			/*LOG("[%08X, %08X]>[%08X, %08X] Using free port %i\n", 
+			/*LOG("[%08X, %08X]>[%08X, %08X] Using free port %i\n",
 				controllers[port].mac0, controllers[port].mac1, hid_event.mac0, hid_event.mac1, port);*/
 			controller = &controllers[port];
 		}
@@ -1360,7 +1379,7 @@ static int bt_cb_func(int notifyId, int notifyCount, int notifyArg, void *common
 				ds4_send_0x11_report(hid_event.mac0, hid_event.mac1);
 				LOG("     CONNECTED DS4[%08X %08X] TO PORT %i\n", hid_event.mac0, hid_event.mac1, port);
 			} else if (is_ds3(vid_pid) || (result1 == 0x802F5001 &&
-			    	result2 == 0x802F0C01)){
+			    	result2 == 0x802F0C01)) {
 				controller->mac0 = hid_event.mac0;
 				controller->mac1 = hid_event.mac1;
 				controller->connected = 1;
@@ -1459,7 +1478,7 @@ static int bt_cb_func(int notifyId, int notifyCount, int notifyArg, void *common
 				&hid_request, recv_buff, sizeof(recv_buff));
 
 			break;
-		
+
 		case 0x0C: /* HID reply to 3-type request? */
 
 			//LOG("DS3 0x0C event: 0x%02X\n", recv_buff[0]);
@@ -1494,7 +1513,7 @@ static int ds34vita_bt_thread(SceSize args, void *argp)
 			break;
 	}
 
-	for (int i = 0; i < VITA_PORTS_NUM; i++){
+	for (int i = 0; i < VITA_PORTS_NUM; i++) {
 		if (controllers[i].connected)
 			ksceBtStartDisconnect(controllers[i].mac0, controllers[i].mac1);
 	}
@@ -1529,7 +1548,7 @@ int module_start(SceSize argc, const void *args)
 	BIND_FUNC_OFFSET_HOOK(SceBt_sub_22999C8, KERNEL_PID,
 		modInfo.modid, 0, 0x22999C8 - 0x2280000, 1);
 
-	
+
 	SceBt_sub_22947E4_hook_uid = taiHookFunctionOffsetForKernel(KERNEL_PID,
 		&SceBt_sub_22947E4_ref, modInfo.modid, 0,
 		0x22947E4 - 0x2280000, 1, SceBt_sub_22947E4_hook_func);

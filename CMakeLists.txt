@@ -44,6 +44,7 @@ target_link_libraries(${PROJECT_NAME}
 	SceSysmemForKernel_stub
 	SceThreadmgrForDriver_stub
 	SceIofilemgrForDriver_stub
+	SceSblACMgrForDriver_stub
 	SceBtForDriver_stub
 	SceKernelSuspendForDriver_stub
 	SceCtrlForDriver_stub
