@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.19)
 
 if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
   if(DEFINED ENV{VITASDK})
@@ -44,6 +44,7 @@ target_link_libraries(${PROJECT_NAME}
 	SceSysmemForKernel_stub
 	SceThreadmgrForDriver_stub
 	SceIofilemgrForDriver_stub
+	SceSblACMgrForDriver_stub
 	SceBtForDriver_stub
 	SceKernelSuspendForDriver_stub
 	SceCtrlForDriver_stub
@@ -59,8 +60,8 @@ vita_create_self(${PROJECT_NAME}.skprx ${PROJECT_NAME}
   UNSAFE
   CONFIG ${PROJECT_NAME}.yml
 )
-add_dependencies(${PROJECT_NAME}.skprx ${PROJECT_NAME})
- 
+# add_dependencies(${PROJECT_NAME}.skprx ${PROJECT_NAME})
+
 vita_create_stubs(stubs ${PROJECT_NAME} ${PROJECT_NAME}-weak.yml KERNEL)
 
 install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/stubs/
